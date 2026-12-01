@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordland — Belajar Bahasa Inggris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html{color-scheme:light;background:#C9D2F8}
+:root{--peri:#7FA2F5;--peri-d:#3A63D6;--pink:#F3D3EA;--pink-d:#AE4E9C;--bg:#F1F5FF;--card:#fff;--ink:#2E2A55;--soft:#6B6896;--ok:#3DAA7D;--bad:#E0566B;
+--dot:radial-gradient(circle,#ffffff 3px,transparent 3.5px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:transparent;min-height:100vh;line-height:1.55}
+h1,h2,h3,.brand{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0 0 .4em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink-d);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(165deg,#CFE6FB 0%,#C0C6F7 40%,#EEC3E6 100%)}
+.view{display:none;max-width:860px;margin:0 auto;padding:20px 18px 60px}
+.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}*{transition:none!important}}
+.btn{background:var(--peri-d);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:700;box-shadow:0 4px 0 #24479f}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #24479f}
+.btn.pink{background:var(--pink-d);box-shadow:0 4px 0 #80367A}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--peri)}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 0 rgba(142,154,240,.25)}
+/* login */
+#login{max-width:420px;padding-top:9vh}
+#login .card{text-align:center;border:3px dashed var(--pink)}
+.logo{font-size:56px}
+.brand{font-size:40px;color:var(--peri-d)}
+input{width:100%;padding:12px 16px;margin:6px 0 12px;border-radius:14px;border:2px solid var(--peri);background:var(--bg);color:var(--ink);font:inherit}
+label{display:block;text-align:left;font-weight:700;font-size:14px}
+.err{color:var(--bad);min-height:20px;font-size:14px}
+/* nav */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.top .brand{font-size:26px}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.top nav button{padding:6px 12px;font-size:14px;box-shadow:none;border-radius:999px;border:2px solid var(--peri);background:var(--card);color:var(--ink);font-weight:700}
+.top nav button.cur{background:var(--peri-d);color:#fff;border-color:var(--peri-d)}
+/* home */
+.hero{background:linear-gradient(135deg,var(--peri),var(--pink));color:#1f1b4a;border-radius:28px;padding:28px;margin-bottom:20px}
+.hero h1{font-size:30px}
+.wotd{background:rgba(255,255,255,.75);border-radius:18px;padding:12px 16px;margin-top:14px;display:inline-block;color:#2E2A55}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.menu button{text-align:left;border:0;background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 0 rgba(142,154,240,.3);color:var(--ink);transition:transform .15s}
+.menu button:hover{transform:translateY(-3px)}
+.menu .em{font-size:38px;display:block}
+.menu b{font-family:Fredoka;font-size:21px}
+.menu span.d{display:block;color:var(--soft);font-size:14px}
+/* tabs */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--peri);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--pink);border-color:var(--pink-d);color:#43224E}
+/* flip cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.flip{height:130px;perspective:700px;border:0;background:none;padding:0}
+.flip i{display:block;position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;font-style:normal}
+.flip.on i{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;padding:10px;text-align:center}
+.flip .f{background:var(--card);box-shadow:0 5px 0 rgba(142,154,240,.3);color:var(--ink)}
+.flip .f b{font-family:Fredoka;font-size:23px;color:var(--peri-d)}
+.flip .b{background:var(--pink);color:#43224E;transform:rotateY(180deg)}
+.flip small{opacity:.8}
+.hint{color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+td,th{padding:10px 14px;text-align:left;border-bottom:1px solid rgba(142,154,240,.3)}
+th{background:var(--peri);color:#fff}
+.box{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;border-left:8px solid var(--pink-d)}
+.ex{background:var(--bg);border-radius:12px;padding:8px 12px;margin-top:8px;font-style:italic}
+/* quiz */
+.bar{height:12px;border-radius:99px;background:rgba(142,154,240,.3);overflow:hidden;margin-bottom:16px}
+.bar div{height:100%;background:var(--pink-d);width:0;transition:width .4s}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 18px;border-radius:16px;border:2px solid var(--peri);background:var(--card);color:var(--ink);font-weight:600}
+.opt:hover:not(:disabled){background:var(--bg)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{min-height:48px;margin:10px 0;font-weight:600}
+.score{text-align:center}
+.score .big{font-family:Fredoka;font-size:64px;color:var(--peri-d)}
+
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-weight:700}
+.sent{font-size:22px}.blank{border-bottom:3px solid var(--pink-d);padding:0 14px;color:var(--pink-d)}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.bub{max-width:82%;padding:10px 16px;border-radius:18px}
+.bub.l{background:var(--bg);border-bottom-left-radius:4px;align-self:flex-start}
+.bub.r{background:var(--peri-d);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.mc{height:90px;border-radius:16px;border:0;font-weight:700;background:var(--peri);color:#fff;box-shadow:0 4px 0 #5f6bd0;font-size:13px;padding:4px;overflow:hidden;word-break:break-word}
+.mc .mf{display:none}.mc .mb{font:600 30px Fredoka}
+.mc.on,.mc.done{background:var(--card);color:var(--ink);box-shadow:0 4px 0 rgba(142,154,240,.4)}
+.mc.done{background:var(--pink);color:#43224E}
+.mc.on .mf,.mc.done .mf{display:inline}.mc.on .mb,.mc.done .mb{display:none}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tiles span{background:var(--pink);color:#43224E;font:600 26px Fredoka;width:44px;height:48px;display:grid;place-items:center;border-radius:12px;box-shadow:0 4px 0 #80367A}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars span{position:absolute;width:1.5em;height:1.5em;background:#FFE17A;opacity:.9;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:tw 4s ease-in-out infinite}
+.stars span:nth-child(3n){background:#FFD966}
+@keyframes tw{50%{opacity:.15;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.stars span{animation:none}}
+.view{position:relative;z-index:1}
+.dots{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dots i{position:absolute;border-radius:50%;opacity:.55;animation:drift 9s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:0}}
+@keyframes pop{50%{transform:scale(1.35)}}
+.conf{position:fixed;top:-40px;z-index:50;pointer-events:none;animation:fall 2s ease-in forwards}
+.pts{background:var(--card);border:2px solid var(--pink-d);border-radius:999px;padding:3px 14px;font-weight:800;display:inline-block}
+.pts.pop{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){.dots i,.pts.pop{animation:none}}
+.card{border:3px solid #fff}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 92% 88%,#ffffff88 0 30px,transparent 31px),radial-gradient(circle at 76% 105%,#EBD0F0 0 24px,transparent 25px),radial-gradient(circle at 3% 105%,#ffffff99 0 44px,transparent 45px),linear-gradient(135deg,#BFDDF7 0%,#B3B4F5 45%,#EBBCE3 100%)}
+.hero::after{content:"⭐";position:absolute;right:18px;top:6px;font-size:76px;transform:rotate(14deg)}
+.hero h1,.hero>p{padding-right:64px}
+.menu button:hover{transform:translateY(-4px) rotate(-1deg)}
+.menu button:nth-child(1){background:#DCE9FF;box-shadow:0 6px 0 #AFC8F2}
+.menu button:nth-child(2){background:#E6E1FF;box-shadow:0 6px 0 #BDB5F0}
+.menu button:nth-child(3){background:#F6E1F2;box-shadow:0 6px 0 #E2B9DD}
+.menu button:nth-child(4){background:#D6EEFB;box-shadow:0 6px 0 #A5D3EA}
+.menu button:nth-child(5){background:#E9E4FF;box-shadow:0 6px 0 #C5BCF0}
+.menu button:nth-child(6){background:#F8E4F4;box-shadow:0 6px 0 #E7BEE0}
+.menu button:nth-child(7){background:#DDE8FF;box-shadow:0 6px 0 #B2C6F0}
+.tfans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tfans .opt{margin:0;text-align:center;font:600 20px Fredoka,sans-serif;padding:18px}
+.fbbox{display:none;padding:14px 16px;border-radius:16px;margin-top:6px;line-height:1.5}
+.fbbox.show{display:block}.fbbox.good{background:#E4F5E8;color:#286249}.fbbox.try{background:#FFF3E0;color:#8a5a14}
+ol.st li{margin-bottom:6px}
+code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:.9em}
+.loc{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
+.loc>span{font-size:34px}.loc div{flex:1;min-width:150px}.loc small{display:block;color:var(--soft)}
+.loc .btn{padding:6px 14px;font-size:13px;box-shadow:none}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+input.okin{border-color:var(--ok);background:#E4F5E8}input.badin{border-color:var(--bad);background:#FDEBEE}
+#drill .fbbox{margin:6px 0 14px}
+</style>
+</head>
+<body>
+
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"><span style="left:6%;top:8%;font-size:22px;animation-delay:0.0s"></span><span style="left:88%;top:6%;font-size:18px;animation-delay:0.5s"></span><span style="left:14%;top:38%;font-size:16px;animation-delay:1.0s"></span><span style="left:92%;top:30%;font-size:26px;animation-delay:1.5s"></span><span style="left:5%;top:70%;font-size:24px;animation-delay:2.0s"></span><span style="left:80%;top:62%;font-size:16px;animation-delay:2.5s"></span><span style="left:48%;top:92%;font-size:20px;animation-delay:3.0s"></span><span style="left:70%;top:88%;font-size:14px;animation-delay:3.5s"></span><span style="left:30%;top:14%;font-size:14px;animation-delay:4.0s"></span><span style="left:60%;top:24%;font-size:18px;animation-delay:4.5s"></span></div>
+<!-- LOGIN -->
+<section id="login" class="view on">
+  <div class="card">
+    <div class="logo">⭐</div>
+    <div class="brand">Wordland</div>
+    <p class="hint">Bahasa Inggris untuk SMP Kelas 9</p>
+    <label for="u">Nama pengguna</label><input id="u" autocomplete="username">
+    <label for="p">Kata sandi</label><input id="p" type="password" autocomplete="current-password">
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="go">Masuk ke Wordland</button>
+    <p class="hint">Demo: isi nama &amp; kata sandi apa saja untuk masuk ⭐</p>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="view">
+  <header class="top">
+    <div style="display:flex;align-items:center;gap:12px"><div class="brand">⭐ Wordland</div><span class="pts" id="pts" title="Bintang yang kamu kumpulkan">⭐ 0</span></div>
+    <nav id="nav">
+      <button data-go="home">Home</button>
+      <button data-go="materi">Tutorial</button>
+      <button data-go="tutorial">Belajar Bertahap</button>
+      <button data-go="drill">Drill</button>
+      <button data-go="sim">Simulasi</button>
+      <button data-go="game">Game</button>
+      <button data-go="kuis">Kuis</button>
+      <button data-go="tf">Benar/Salah</button>
+      <button data-go="about">Tentang</button>
+      <button id="out">Keluar</button>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <div data-page="home">
+    <div class="hero">
+      <h1 id="hi">Hello! Welcome back to Wordland ⭐</h1>
+      <p>Senang bertemu lagi! Yuk lanjutkan belajarmu hari ini dan kumpulkan bintang ⭐ dari setiap aktivitas!</p>
+      <div class="wotd"><b>⭐ Kosakata hari ini:</b> <span id="wotd"></span></div>
+    </div>
+    <div class="menu">
+      <button data-go="materi"><span class="em">📚</span><b>Tutorial</b><span class="d">Kosakata, ungkapan, dan grammar kelas 9</span></button>
+      <button data-go="tutorial"><span class="em">🧭</span><b>Belajar Bertahap</b><span class="d">Passive Voice langkah demi langkah</span></button>
+      <button data-go="drill"><span class="em">🔁</span><b>Practice &amp; Drill</b><span class="d">Latihan berulang sampai lancar</span></button>
+      <button data-go="sim"><span class="em">💬</span><b>Simulasi</b><span class="d">Mengobrol bahasa Inggris di tempat yang berganti tiap hari</span></button>
+      <button data-go="game"><span class="em">🎮</span><b>Game</b><span class="d">Memory match dan tebak kata acak</span></button>
+      <button data-go="kuis"><span class="em">✏️</span><b>Kuis</b><span class="d">10 soal pilihan ganda dengan skor</span></button>
+      <button data-go="tf"><span class="em">🧩</span><b>Benar atau Salah</b><span class="d">10 pernyataan dengan penjelasan tiap jawaban</span></button>
+    </div>
+  </div>
+
+  <!-- MATERI -->
+  <div data-page="materi" hidden>
+    <h2>📚 Tutorial</h2>
+    <div class="tabs" role="tablist" id="mtabs">
+      <button role="tab" aria-selected="true" data-m="kosa">Kosakata</button>
+      <button role="tab" aria-selected="false" data-m="sapa">Ungkapan</button>
+      <button role="tab" aria-selected="false" data-m="tense">Grammar</button>
+    </div>
+    <div id="m-kosa">
+      <p class="hint">Klik kartu untuk melihat artinya dan contoh kalimat.</p>
+      <div class="grid" id="vocab"></div>
+    </div>
+    <div id="m-sapa" hidden>
+      <table><tr><th>English</th><th>Artinya</th><th>Dipakai saat</th></tr>
+        <tr><td>In my opinion, …</td><td>Menurut saya, …</td><td>Menyampaikan pendapat</td></tr>
+        <tr><td>I agree with you. / I’m afraid I disagree.</td><td>Saya setuju. / Maaf, saya kurang setuju.</td><td>Menyetujui atau tidak setuju dengan sopan</td></tr>
+        <tr><td>Could you help me with …?</td><td>Bisakah Anda membantu saya dengan …?</td><td>Meminta bantuan</td></tr>
+        <tr><td>Would you mind opening the window?</td><td>Apakah Anda keberatan membuka jendela?</td><td>Permintaan yang sangat sopan</td></tr>
+        <tr><td>May I borrow …, please?</td><td>Bolehkah saya meminjam …?</td><td>Meminta izin</td></tr>
+        <tr><td>Congratulations on your achievement!</td><td>Selamat atas pencapaianmu!</td><td>Memberi selamat</td></tr>
+        <tr><td>I’m sorry to hear that.</td><td>Saya turut prihatin.</td><td>Menyatakan simpati</td></tr>
+        <tr><td>Would you like to join us?</td><td>Maukah kamu bergabung dengan kami?</td><td>Mengundang</td></tr>
+      </table>
+      <div class="box" style="margin-top:14px"><b>Contoh percakapan</b>
+        <div class="ex">A: Could you help me with this project?<br>B: Of course. In my opinion, we should start with the research.<br>A: I agree. Thank you for your help!</div></div>
+    </div>
+    <div id="m-tense" hidden>
+      <div class="box"><h3>Present Perfect</h3>
+        <p>Untuk kejadian di masa lalu yang masih berhubungan dengan sekarang, atau pengalaman. Rumus: <code>Subject + have/has + V3</code>. Penanda: since, for, already, yet, ever, never.</p>
+        <div class="ex">I have lived here for five years.<br>Have you ever visited Yogyakarta?</div></div>
+      <div class="box"><h3>Past Continuous</h3>
+        <p>Untuk kegiatan yang sedang berlangsung pada waktu tertentu di masa lalu, sering dipotong kejadian lain. Rumus: <code>Subject + was/were + V-ing</code></p>
+        <div class="ex">I was studying when the lights went out.<br>They were playing football at 4 p.m. yesterday.</div></div>
+      <div class="box"><h3>Passive Voice</h3>
+        <p>Menekankan kejadian atau penerima tindakan, bukan pelakunya. Rumus: <code>Subject + be (is/are/was/were) + V3 (+ by pelaku)</code></p>
+        <div class="ex">The report was written by Maya.<br>English is spoken in many countries.</div></div>
+      <div class="box"><h3>Conditional Type 1</h3>
+        <p>Untuk kemungkinan yang nyata di masa depan. Rumus: <code>If + Simple Present, will + V1</code></p>
+        <div class="ex">If you study hard, you will pass the test.<br>If it rains tomorrow, we will cancel the match.</div></div>
+      <div class="box"><h3>Conditional Type 2</h3>
+        <p>Untuk pengandaian yang tidak nyata atau sulit terjadi sekarang. Rumus: <code>If + Simple Past, would + V1</code> (pakai <i>were</i> untuk semua subjek).</p>
+        <div class="ex">If I were the principal, I would build a new library.<br>If I had more time, I would learn coding.</div></div>
+      <div class="box"><h3>Modal Verbs</h3>
+        <p><code>should</code> = saran, <code>must</code> = kewajiban kuat, <code>mustn’t</code> = larangan, <code>have to</code> = keharusan, <code>can/could</code> = kemampuan atau izin.</p>
+        <div class="ex">You should drink more water.<br>You mustn’t use your phone during the exam.</div></div>
+      <div class="box"><h3>Reported Speech</h3>
+        <p>Menyampaikan ucapan orang lain. Tense biasanya mundur satu langkah (backshift).</p>
+        <div class="ex">“I am tired.” → He said that he was tired.<br>“We will help you.” → They said that they would help me.</div></div>
+    </div>
+  </div>
+
+  <!-- KUIS -->
+  <div data-page="kuis" hidden>
+    <h2>✏️ Kuis</h2>
+    <div class="card" id="quiz"></div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div data-page="tutorial" hidden>
+    <h2>🧭 Belajar Bertahap: Passive Voice</h2>
+    <p class="hint">Ikuti langkahnya satu per satu. Jawab cek pemahaman dengan benar untuk lanjut.</p>
+    <div class="card" id="tut"></div>
+  </div>
+
+  <!-- DRILL -->
+  <div data-page="drill" hidden>
+    <h2>🔁 Practice &amp; Drill</h2>
+    <p class="hint">Ketik bentuk kata kerja yang benar. Soal yang salah akan muncul lagi sampai kamu menguasainya.</p>
+    <div class="card" id="drill"></div>
+  </div>
+
+  <!-- SIMULASI -->
+  <div data-page="sim" hidden>
+    <h2 id="simH">💬 Simulasi</h2>
+    <p class="hint" id="simHint"></p>
+    <div class="card" id="sim"></div>
+  </div>
+
+  <!-- GAME -->
+  <div data-page="game" hidden>
+    <h2>🎮 Game</h2>
+    <div class="tabs" id="gtabs">
+      <button aria-selected="true" data-g="mem">Memory Match</button>
+      <button aria-selected="false" data-g="scr">Tebak Kata Acak</button>
+    </div>
+    <div class="card" id="mem"></div>
+    <div class="card" id="scr" hidden></div>
+  </div>
+
+  <!-- BENAR / SALAH -->
+  <div data-page="tf" hidden>
+    <h2>🧩 True or False?</h2>
+    <p class="hint">Uji pengetahuan bahasa Inggrismu: pilih benar atau salah, lalu baca penjelasannya.</p>
+    <div class="card" id="tf"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <div data-page="about" hidden>
+    <div class="card">
+      <h2>Tentang Wordland</h2>
+      <p>Wordland adalah ruang belajar Bahasa Inggris untuk siswa SMP kelas 9, dibuat untuk tugas mata kuliah Multimedia Interaktif dengan fokus pada alur UI/UX yang sederhana dan menyenangkan.</p>
+      <ul>
+        <li>Alur pengguna: Login → Home → pilih aktivitas → Tentang → Logout.</li><li>Format pembelajaran: Tutorial (materi), Belajar Bertahap, Practice &amp; Drill, Simulasi, dan Game, ditambah Kuis dan Benar/Salah.</li>
+        <li>Tema visual: gradasi powder blue, periwinkle, dan baby pink yang lembut dengan motif polkadot dan bintang.</li>
+        <li>Fokus mata kuliah: eksplorasi interaksi, transisi lembut, dan konsistensi UI.</li>
+      </ul>
+      <button class="btn" data-go="home">Kembali ke Home</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+const VOCAB=[
+ ["environment","lingkungan","We must protect the environment."],
+ ["achievement","pencapaian","Her achievement made the school proud."],
+ ["participate","berpartisipasi","All students must participate in the competition."],
+ ["recommend","merekomendasikan","I recommend this book to you."],
+ ["improve","meningkatkan","He wants to improve his English."],
+ ["awareness","kesadaran","We need more awareness about recycling."],
+ ["disaster","bencana","The flood was a terrible disaster."],
+ ["invention","penemuan","The telephone was an important invention."],
+ ["opportunity","kesempatan","This is a great opportunity to learn."],
+ ["exhausted","sangat lelah","I was exhausted after the long trip."],
+ ["efficient","efisien","This machine is fast and efficient."],
+ ["community","masyarakat","The community cleans the river every month."],
+ ["responsible","bertanggung jawab","She is responsible for the class project."],
+ ["reduce","mengurangi","We should reduce plastic waste."],
+ ["arrange","mengatur","They arranged a meeting for Monday."],
+ ["generous","murah hati","He is generous to his neighbors."]
+];
+const QUIZ=[
+ ["The window ___ by the ball yesterday.",["broke","was broken","is broken","has broke"],1,"Passive voice bentuk lampau: was/were + V3. Pelaku (the ball) ditandai dengan by."],
+ ["If I ___ you, I would apologize to him.",["am","was","were","will be"],2,"Conditional Type 2 (pengandaian tidak nyata) memakai were untuk semua subjek."],
+ ["Dina ___ in Bandung since 2019.",["has lived","lives","lived","is living"],0,"“Since 2019” menunjukkan kegiatan dari masa lalu sampai sekarang: Present Perfect (has/have + V3)."],
+ ["If it rains tomorrow, we ___ the picnic.",["will cancel","would cancel","cancelled","are cancelling"],0,"Conditional Type 1 (kemungkinan nyata): if + Simple Present, will + V1."],
+ ["When the earthquake happened, I ___ a book.",["read","have read","was reading","am reading"],2,"Kegiatan yang sedang berlangsung saat kejadian lain terjadi memakai Past Continuous: was/were + V-ing."],
+ ["“Indonesian is spoken by millions of people.” Kalimat ini berbentuk…",["Active voice","Conditional","Future tense","Passive voice"],3,"“is spoken” = is + V3, itu ciri passive voice."],
+ ["Kata yang paling dekat artinya dengan “reduce” adalah…",["Increase","Decrease","Collect","Repeat"],1,"Reduce = mengurangi, sama dengan decrease."],
+ ["“You should wear a helmet.” Kalimat ini menyatakan…",["Kemampuan","Saran","Izin","Kebiasaan masa lalu"],1,"Should dipakai untuk memberi saran."],
+ ["Rafi said, “I am tired.” → Rafi said that he ___ tired.",["is","will be","has been","was"],3,"Dalam reported speech, bentuk present biasanya bergeser (backshift) menjadi past: am → was."],
+ ["Cara paling sopan untuk meminta izin adalah…",["Give me your dictionary.","I borrow your dictionary.","May I borrow your dictionary, please?","Your dictionary, now."],2,"“May I …, please?” adalah permintaan izin yang sopan."]
+];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+
+/* dots, bintang, konfeti */
+(function(){const c=["#ffffffcc","#AEBCF5","#E6BAE2","#ffffffcc","#B9B2F3","#EFCCEA","#A8CDF3"],box=$("#dots");
+for(let i=0;i<34;i++){const d=document.createElement("i"),z=16+Math.random()*50;
+d.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${c[i%c.length]};--dx:${(Math.random()-.5)*60}px;--dy:${(Math.random()-.5)*80}px;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*8}s`;box.appendChild(d)}})();
+let starCount=0;
+function addStar(n=1){starCount+=n;const e=$("#pts");e.textContent="⭐ "+starCount;e.classList.remove("pop");void e.offsetWidth;if(n)e.classList.add("pop")}
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=["#9DB7FA","#A9B8FF","#C9C3F5","#E9B5DF","#BFDDF7","#F3D6EC"];
+  for(let i=0;i<36;i++){const e=document.createElement("span"),z=10+Math.random()*14;e.className="conf";
+    if(i%4===0){e.textContent="⭐";e.style.fontSize=(z+8)+"px"}else{e.style.width=e.style.height=z+"px";e.style.borderRadius="50%";e.style.background=c[i%c.length]}
+    e.style.left=Math.random()*100+"%";e.style.animationDelay=Math.random()*.5+"s";e.style.animationDuration=(1.6+Math.random()*1.2)+"s";
+    document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}
+}
+
+/* auth */
+function show(id){$$(".view").forEach(v=>v.classList.toggle("on",v.id===id))}
+$("#go").onclick=()=>{
+  const u=$("#u").value.trim(),p=$("#p").value;
+  if(!u||!p){$("#err").textContent="Isi nama pengguna dan kata sandi dulu ya.";return}
+  $("#err").textContent="";
+  $("#hi").textContent="Hello, "+u+"! Welcome back to Wordland ⭐";
+  starCount=0;addStar(0);show("app");go("home");
+};
+$("#p").addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+$("#out").onclick=()=>{show("login");$("#u").value=$("#p").value="";toast("Berhasil logout 👋")};
+
+/* nav */
+function go(p){
+  $$("[data-page]").forEach(d=>d.hidden=d.dataset.page!==p);
+  $$("#nav button[data-go]").forEach(b=>b.classList.toggle("cur",b.dataset.go===p));
+  if(p==="kuis")startQuiz();
+  if(p==="tf")tfStart();
+  if(p==="tutorial"){ti=0;tutRender()}
+  if(p==="drill")drillStart();
+  if(p==="sim"){sloc=todayLoc;simStart()}
+  if(p==="game"){memStart();scrStart()}
+  scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+
+/* kosakata hari ini */
+const w=VOCAB[new Date().getDate()%VOCAB.length];
+$("#wotd").innerHTML="<b>"+w[0]+"</b> — "+w[1];
+
+/* materi tabs */
+$("#mtabs").onclick=e=>{
+  const b=e.target.closest("[data-m]");if(!b)return;
+  $$("#mtabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["kosa","sapa","tense"].forEach(k=>$("#m-"+k).hidden=k!==b.dataset.m);
+};
+$("#vocab").innerHTML=VOCAB.map(v=>`<button class="flip" aria-label="${v[0]}"><i><span class="f"><b>${v[0]}</b><small>klik untuk arti</small></span><span class="b"><b>${v[1]}</b><small>${v[2]}</small></span></i></button>`).join("");
+$("#vocab").onclick=e=>{const f=e.target.closest(".flip");if(f)f.classList.toggle("on")};
+
+/* kuis */
+let qi=0,sc=0;
+function startQuiz(){qi=0;sc=0;renderQ()}
+function renderQ(){
+  const q=QUIZ[qi],box=$("#quiz");
+  box.innerHTML=`<div class="bar"><div style="width:${qi/QUIZ.length*100}%"></div></div>
+  <p class="hint">Soal ${qi+1} dari ${QUIZ.length}</p><h3>${q[0]}</h3>
+  ${q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}
+  <div class="fb" role="status"></div><button class="btn" id="nx" hidden>${qi===QUIZ.length-1?"Lihat skor":"Soal berikutnya"}</button>`;
+  $$(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;$$(".opt").forEach(x=>x.disabled=true);
+    $$(".opt")[q[2]].classList.add("ok");
+    if(i===q[2]){sc++;addStar();$(".fb").textContent="Benar! 🎉 "+q[3]}
+    else{b.classList.add("no");$(".fb").textContent="Belum tepat. "+q[3]}
+    $("#nx").hidden=false;$("#nx").focus();
+  });
+  $("#nx").onclick=()=>{qi++;qi<QUIZ.length?renderQ():result()};
+}
+function result(){
+  const pct=Math.round(sc/QUIZ.length*100);if(pct>=80)burst();
+  const msg=pct>=80?"Luar biasa! Kamu jagoan Wordland 🌟":pct>=50?"Bagus! Pelajari tutorialnya sekali lagi ya 👍":"Jangan menyerah, buka tutorial lalu coba lagi 💪";
+  $("#quiz").innerHTML=`<div class="score"><div class="bar"><div style="width:100%"></div></div>
+  <div class="big">${sc}/${QUIZ.length}</div><p>${msg}</p>
+  <button class="btn pink" id="re">Ulangi kuis</button> <button class="btn ghost" data-go="materi">Buka tutorial</button></div>`;
+  $("#re").onclick=startQuiz;
+}
+
+/* TUTORIAL */
+const TUT=[
+ {t:"Kapan memakai Passive Voice?",b:"Passive voice dipakai saat kita ingin menekankan <b>kejadian atau penerima tindakan</b>, bukan pelakunya.",ex:"The meal was cooked by the chef. (fokus pada makanannya)<br>English is spoken in many countries.",q:"Kalimat mana yang berbentuk passive?",o:["The chef cooked the meal.","The meal was cooked by the chef."],a:1},
+ {t:"Rumus dasar: be + V3",b:"Passive dibentuk dari <b>to be (is/am/are/was/were) + V3 (past participle)</b>. Bentuk be mengikuti tense dan subjeknya.",ex:"The room is cleaned every day.<br>The rooms are cleaned every day.",q:"The letters ___ delivered every morning.",o:["are","is"],a:0},
+ {t:"Passive masa lampau",b:"Untuk kejadian yang sudah selesai pakai <b>was/were + V3</b>. Hati-hati dengan kata kerja tidak beraturan: build → built, write → written, steal → stolen.",ex:"The bridge was built in 1990.<br>These photos were taken last year.",q:"The thief ___ caught by the police last night.",o:["was","were"],a:0},
+ {t:"Mengubah active menjadi passive",b:"Langkahnya: (1) jadikan <b>objek</b> sebagai subjek baru, (2) ubah kata kerja menjadi <b>be + V3</b> sesuai tense, (3) letakkan pelaku setelah <b>by</b>.",ex:"Active: Maya wrote the report.<br>Passive: The report was written by Maya.",q:"Passive dari “Dika repaired the bike.” adalah…",o:["The bike was repaired by Dika.","The bike repaired by Dika."],a:0},
+ {t:"Kapan “by + pelaku” dihilangkan?",b:"Jika pelakunya <b>tidak diketahui, tidak penting, atau sudah jelas</b>, bagian by boleh dihilangkan.",ex:"My wallet was stolen yesterday. (pelaku tidak diketahui)<br>Rice is grown in Asia.",q:"Mengapa “Rice is grown in Asia.” tidak memakai by + pelaku?",o:["Karena kalimatnya salah","Karena pelakunya tidak penting atau umum"],a:1}
+];
+let ti=0;
+function tutRender(){
+  const s=TUT[ti],last=ti===TUT.length-1;
+  $("#tut").innerHTML=`<div class="bar"><div style="width:${ti/TUT.length*100}%"></div></div>
+  <p class="hint">Langkah ${ti+1} dari ${TUT.length}</p><h3>${s.t}</h3><p>${s.b}</p><div class="ex">${s.ex}</div>
+  <h3 style="margin-top:18px">Cek pemahaman</h3><p>${s.q}</p>
+  ${s.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}
+  <div class="fb" role="status"></div>
+  <div class="row"><button class="btn ghost" id="tp" ${ti?"":"disabled"}>Sebelumnya</button><button class="btn" id="tn" disabled>${last?"Selesai":"Lanjut"}</button></div>`;
+  $$("#tut .opt").forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i===s.a){$$("#tut .opt").forEach(x=>x.disabled=true);b.classList.add("ok");$("#tut .fb").textContent="Tepat! 🎉";addStar();$("#tn").disabled=false;$("#tn").focus()}
+    else{b.classList.add("no");b.disabled=true;$("#tut .fb").textContent="Belum tepat, coba lagi ya."}
+  });
+  $("#tp").onclick=()=>{ti--;tutRender()};
+  $("#tn").onclick=()=>{
+    if(last){burst();addStar(3);$("#tut").innerHTML=`<div class="score"><div class="big">🎓</div><h3>Tutorial selesai!</h3><p>Sekarang waktunya berlatih supaya makin lancar.</p><button class="btn pink" data-go="drill">Mulai drill</button> <button class="btn ghost" id="tr">Ulangi</button></div>`;$("#tr").onclick=()=>{ti=0;tutRender()}}
+    else{ti++;tutRender()}
+  };
+}
+
+/* DRILL */
+const DRILL=[
+ ["The room ___ (clean) every day by the staff.", "is cleaned", "Kalimat ini passive voice (ada pelaku “by the staff”), dan “every day” menunjukkan kebiasaan di masa sekarang. Rumusnya is/are + V3. Karena “the room” tunggal, dipakai is cleaned."],
+ ["This painting ___ (paint) by a famous artist in 1950.", "was painted", "Ini passive voice, dan “in 1950” menunjukkan masa lampau, jadi rumusnya was/were + V3. “This painting” tunggal, maka was painted."],
+ ["If she studies hard, she ___ (pass) the exam.", "will pass", "Ini Conditional Type 1 (kemungkinan nyata): if + Simple Present, will + V1. Klausa if sudah memakai “studies”, jadi hasilnya will pass."],
+ ["If I ___ (be) you, I would apologize.", "were", "Ini Conditional Type 2 (pengandaian yang tidak nyata). Dalam pola ini dipakai were untuk semua subjek, termasuk I, bukan was."],
+ ["They ___ (live) here since 2018.", "have lived", "“Since 2018” berarti dari masa lalu sampai sekarang, jadi dipakai Present Perfect: have/has + V3. Subjeknya “they”, maka have lived."],
+ ["I ___ (see) that movie three times.", "have seen", "Pengalaman yang terjadi sampai sekarang tanpa waktu yang spesifik memakai Present Perfect (have/has + V3). V3 dari see adalah seen (see – saw – seen)."],
+ ["While we ___ (have) dinner, the lights went out.", "were having", "Kegiatan yang sedang berlangsung lalu dipotong kejadian lain (“the lights went out”) memakai Past Continuous: was/were + V-ing. Subjeknya “we”, maka were having."],
+ ["The new bridge ___ (build) next year.", "will be built", "Jembatan adalah penerima tindakan (passive), dan “next year” menunjukkan masa depan. Rumus passive future: will + be + V3, yaitu will be built."],
+ ["If we recycled more, the city ___ (be) cleaner.", "would be", "Klausa if memakai Simple Past (“recycled”), itu ciri Conditional Type 2. Hasilnya memakai would + V1, yaitu would be."],
+ ["She said that she ___ (be) tired.", "was", "Ini reported speech. Karena “said” sudah lampau, tense bergeser satu langkah ke belakang (backshift): am/is menjadi was."],
+ ["Many trees ___ (cut) down every year.", "are cut", "Pohon adalah penerima tindakan, jadi passive. “Every year” menunjukkan kebiasaan sekarang dan “many trees” jamak, maka are + V3. V3 dari cut tetap cut."],
+ ["The match ___ (watch) by millions of people last night.", "was watched", "Passive voice dengan “last night” (lampau), rumusnya was/were + V3. “The match” tunggal, maka was watched."],
+ ["If it ___ (rain) tonight, we will stay at home.", "rains", "Conditional Type 1: setelah if dipakai Simple Present, bukan will. Subjek “it” tunggal, jadi kata kerjanya ditambah -s: rains."],
+ ["He ___ (wait) for the bus when I saw him.", "was waiting", "Kegiatan yang sedang berlangsung saat kejadian lain terjadi (“I saw him”) memakai Past Continuous: was/were + V-ing. Subjeknya “he”, maka was waiting."]
+];
+const PRAISE=["Tepat sekali!","Keren!","Betul!","Mantap!","Hebat!"];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let dq=[],dc=0,ds=0,dbest=0,dchk=false;
+function drillStart(){dq=[...DRILL].sort(()=>Math.random()-.5);dc=0;ds=0;dbest=0;drillNext()}
+function drillNext(){
+  const box=$("#drill");
+  if(!dq.length){burst();box.innerHTML=`<div class="score"><div class="big">🏆</div><h3>Drill selesai!</h3><p>Semua soal sudah benar. Streak terbaikmu: ${dbest}.</p><button class="btn pink" id="dr">Ulangi drill</button></div>`;$("#dr").onclick=drillStart;return}
+  dchk=false;const q=dq[0];
+  box.innerHTML=`<div class="stats"><span>✅ Benar: ${dc}</span><span>🔥 Streak: ${ds}</span><span>📋 Sisa: ${dq.length}</span></div>
+  <h3 class="sent">${q[0].replace("___","<span class='blank'>&nbsp;&nbsp;&nbsp;&nbsp;</span>")}</h3>
+  <input id="da" autocomplete="off" autocapitalize="off" aria-label="Jawaban">
+  <div class="fbbox" role="status"></div><button class="btn" id="dk">Cek</button>`;
+  const inp=$("#da");inp.focus();
+  const act=()=>{
+    if(dchk){drillNext();return}
+    const a=inp.value.trim().toLowerCase().replace(/\s+/g," ");if(!a)return;
+    dchk=true;inp.disabled=true;
+    const fb=$("#drill .fbbox"),right=a===q[1];
+    if(right){
+      addStar();dc++;ds++;dbest=Math.max(dbest,ds);dq.shift();
+      inp.classList.add("okin");fb.className="fbbox show good";
+      fb.innerHTML=`<b>${PRAISE[dc%PRAISE.length]} ✅</b><br>Jawabanmu <b>${q[1]}</b> sudah benar.<br><br><b>Kenapa benar?</b> ${q[2]}`+(ds>=3?`<br><br>🔥 ${ds} jawaban benar berturut-turut!`:"");
+    }else{
+      ds=0;dq.push(dq.shift());
+      inp.classList.add("badin");fb.className="fbbox show try";
+      fb.innerHTML=`<b>Belum tepat 💡</b><br>Jawabanmu: <b>${esc(a)}</b><br>Jawaban yang benar: <b>${q[1]}</b><br><br><b>Kenapa begitu?</b> ${q[2]}<br><br><i>Tenang, soal ini akan muncul lagi supaya kamu bisa mencobanya lagi.</i>`;
+    }
+    $("#dk").textContent="Berikutnya";$("#dk").focus();
+  };
+  $("#dk").onclick=act;inp.onkeydown=e=>{if(e.key==="Enter")act()};
+}
+
+/* SIMULASI: lokasi berganti tiap hari */
+const SCEN=[
+ {e:"☕",n:"Wordland Café",bg:"#FFF1C2",d:"Kamu memesan makanan dan minuman. Pilih jawaban yang paling sopan dan tepat.",s:[
+  {w:"Good afternoon! Welcome to Wordland Café. Are you ready to order?",c:[["Yes, I’d like an iced tea, please. Could I also have a sandwich?",2,"Sopan, jelas, dan lengkap."],["Give me iced tea and sandwich.",0,"Terlalu kasar. Pakai “I’d like … , please.”"],["I want to ordering a tea.",0,"Setelah “want to” pakai kata kerja dasar: “I want to order a tea.”"]]},
+  {w:"I’m afraid the sandwiches are sold out. Would you like to try a croissant instead?",c:[["No sandwich, no order.",0,"Kurang sopan. Coba terima tawaran atau tolak dengan baik."],["Sure, that sounds good. I’ll have that instead.",2,"Menerima tawaran dengan sopan."],["Hmm, maybe I’ll just have the tea, thanks.",2,"Menolak dengan sopan."]]},
+  {w:"Would you like to eat here or take it away?",c:[["I’d prefer to eat here, thank you.",2,"Menyatakan pilihan dengan sopan."],["I eating here.",0,"Kalimat belum lengkap. Coba “I’ll eat here.”"],["Take away, please.",2,"Jawaban singkat yang sopan."]]},
+  {w:"Your total is 38,000 rupiah. How would you like to pay?",c:[["Can I pay with an e-wallet?",2,"Pertanyaan yang sopan."],["I no have cash.",0,"Pakai “I don’t have any cash.”"],["I’ll pay by card, if that’s possible.",2,"Sopan dan jelas."]]}]},
+ {e:"📚",n:"Perpustakaan (Library)",bg:"#DDE2FF",d:"Kamu mencari buku untuk tugas sekolah. Bicaralah dengan sopan dan tenang.",s:[
+  {w:"Good morning. How may I help you?",c:[["Good morning. I’m looking for books about climate change. Could you help me?",2,"Sopan dan jelas."],["Climate change book where?",0,"Susunan kalimat belum tepat dan kurang sopan."],["I’m looking for a book about climate change. Where is it?",1,"Dapat dipahami, tapi lebih sopan dengan “Could you tell me where …?”"]]},
+  {w:"They’re on the third shelf in the science section. Do you have a library card?",c:[["I am not have.",0,"Pakai “I don’t have one.”"],["No, I don’t. What do I need to apply for one?",2,"Menjawab jujur sambil bertanya."],["Yes, I do. Here it is.",2,"Jawaban yang tepat."]]},
+  {w:"You can keep the books for two weeks. If you return them late, you will have to pay a fine.",c:[["A fine? That’s unfair!",0,"Kurang sopan. Aturan perpustakaan perlu dihormati."],["I understand. I’ll make sure to return them on time.",2,"Menyanggupi dengan sopan."],["If I late, I pay?",0,"Struktur kalimat belum tepat."]]},
+  {w:"Please keep your voice down in the reading area.",c:[["I wasn’t talking loudly!",0,"Terdengar membela diri. Lebih baik minta maaf."],["I’m sorry. I’ll keep my voice down.",2,"Meminta maaf dan menyanggupi."],["Sorry, I didn’t realize I was speaking so loudly.",2,"Sopan dan sesuai konteks."]]}]},
+ {e:"🌳",n:"Taman (Aksi Bersih-bersih)",bg:"#D5F5E6",d:"Kamu ikut kegiatan membersihkan taman bersama warga. Berkenalan dan bantu dengan sopan.",s:[
+  {w:"Hi! Are you here for the clean-up event?",c:[["Yes, I signed up last week. Where should I report?",2,"Jelas dan tepat."],["Yes. What I do?",0,"Pakai “What should I do?”"],["I just walked here by accident.",1,"Boleh, tapi kurang menjawab pertanyaan."]]},
+  {w:"Great! Please take a pair of gloves and a trash bag. Have you joined an event like this before?",c:[["I have never join.",0,"Pakai “I have never joined one.”"],["This is my first time, but I’m excited to help.",2,"Jujur dan positif."],["Yes, I joined one at school last year.",2,"Jawaban yang benar."]]},
+  {w:"We’ll split into groups. Which area would you prefer, the playground or the lake?",c:[["The lake. Fast.",0,"Kurang sopan."],["I’d rather clean the area near the lake.",2,"Menyatakan pilihan dengan sopan."],["I prefer the playground, if that’s okay.",2,"Sopan dan fleksibel."]]},
+  {w:"Thanks for coming today. You really helped us!",c:[["Okay.",1,"Boleh, tapi bisa lebih ramah."],["It was my pleasure. I hope we can do it again soon.",2,"Hangat dan sopan."],["Of course. You should thank me.",0,"Terdengar sombong."]]}]},
+ {e:"🚆",n:"Stasiun Kereta (Train Station)",bg:"#D3F0FA",d:"Kamu membeli tiket kereta ke luar kota. Bicaralah dengan jelas dan sopan.",s:[
+  {w:"Good morning. How can I help you?",c:[["I want Bandung ticket tomorrow.",0,"Susunan kalimat belum tepat. Coba “I’d like a ticket to Bandung …”"],["Good morning. I’d like to buy a ticket to Bandung for tomorrow morning, please.",2,"Lengkap dan sopan."],["Excuse me, is there a train to Bandung tomorrow morning?",2,"Pertanyaan yang sopan."]]},
+  {w:"There are two departures: 6:30 and 9:15. Which one would you prefer?",c:[["The 9:15 one would be better for me.",2,"Memilih dengan sopan."],["Both.",0,"Belum jelas. Pilih salah satu."],["I’d take the earlier one, please.",2,"Jelas dan sopan."]]},
+  {w:"That’s 150,000 rupiah. Would you like an economy or an executive seat?",c:[["The cheap one.",1,"Dapat dipahami, tapi kurang formal. Coba “Economy, please.”"],["Economy, please. Is there a window seat available?",2,"Memilih sambil bertanya dengan sopan."],["Executive. Seat the window, please.",0,"Susunan kata belum tepat."]]},
+  {w:"Here’s your ticket. Please arrive at least thirty minutes before departure.",c:[["Thirty minutes? That’s too early!",0,"Kurang sopan."],["Okay, bye.",1,"Boleh, tapi kurang ramah."],["Thank you. I’ll make sure I’m there on time.",2,"Sopan dan menyanggupi."]]}]},
+ {e:"📖",n:"Toko Buku (Bookstore)",bg:"#FFE9D0",d:"Kamu mencari kamus bahasa Inggris. Tanya dan beli dengan sopan.",s:[
+  {w:"Hello. Is there anything I can help you with?",c:[["Do you have dictionary? Show me.",0,"Kurang sopan dan struktur belum tepat."],["Yes, please. I’m looking for a good English dictionary for students.",2,"Jelas dan sopan."],["No, I’m just looking around, thanks.",2,"Menolak bantuan dengan sopan."]]},
+  {w:"This one is very popular. It has more than 50,000 words, and if you buy it today, you’ll get a ten percent discount.",c:[["Ten percent only? That’s stingy.",0,"Tidak sopan."],["That sounds great. I’ll take it, then.",2,"Memutuskan dengan sopan."],["Could I have a look at it first, please?",2,"Meminta izin dengan sopan."]]},
+  {w:"Would you like it gift-wrapped?",c:[["No wrap.",0,"Terlalu singkat. Pakai “No, thank you.”"],["No, thank you. It’s for myself.",2,"Menolak dengan sopan."],["Yes, please. It’s a present for my friend.",2,"Menerima dengan sopan."]]},
+  {w:"Your total is 72,000 rupiah after the discount.",c:[["Take it.",0,"Kurang sopan. Coba “Here you are.”"],["Thanks. Can I pay later?",1,"Boleh ditanyakan, tapi di toko biasanya dibayar langsung."],["Here you are. Could I have a receipt, please?",2,"Sopan dan jelas."]]}]},
+ {e:"🏫",n:"Sekolah (Hari Pertama)",bg:"#E3E8F2",d:"Kamu murid baru di kelas 9. Perkenalkan dirimu dengan baik.",s:[
+  {w:"Good morning, everyone. Today we have a new classmate. Could you introduce yourself?",c:[["I’m Rafi, I from Surabaya.",0,"Pakai “I’m from Surabaya.”"],["Good morning. My name is Rafi, and I used to live in Surabaya.",2,"Perkenalan yang lengkap."],["Hello. I’m Rafi. I moved here last month.",2,"Jelas dan benar."]]},
+  {w:"Welcome, Rafi! What made your family move here?",c:[["Because of father job.",0,"Pakai “Because of my father’s job.”"],["My father was transferred to a new job here.",2,"Kalimat passive yang tepat."],["It’s a long story, Ma’am.",1,"Boleh, tapi kurang menjawab pertanyaan."]]},
+  {w:"What do you enjoy doing in your free time?",c:[["I enjoy playing basketball, and I’ve been learning to code recently.",2,"Kalimat yang kaya dan benar."],["I am enjoy to play basketball.",0,"Pakai “I enjoy playing basketball.”"],["Nothing special.",1,"Boleh, tapi membuat obrolan berhenti."]]},
+  {w:"If you need help with anything, please don’t hesitate to ask.",c:[["I don’t need help from anybody.",0,"Terdengar kurang ramah."],["Thank you, Ma’am. I’ll ask if I need anything.",2,"Sopan dan tepat."],["Okay. Maybe.",1,"Boleh, tapi bisa lebih sopan."]]}]}
+];
+const _now=new Date(),_dn=Math.floor(Date.UTC(_now.getFullYear(),_now.getMonth(),_now.getDate())/864e5);
+const todayLoc=_dn%SCEN.length,todayName=_now.toLocaleDateString("id-ID",{weekday:"long"});
+let sloc=todayLoc,si=0,ssc=0,slog=[],sans=null;
+function simStart(){si=0;ssc=0;slog=[];sans=null;simRender()}
+function simRender(){
+  const L=SCEN[sloc],SIM=L.s;
+  $("#simH").textContent="💬 Simulasi: di "+L.n;$("#simHint").textContent=L.d;
+  const tag=sloc===todayLoc?"Lokasi hari ini ("+todayName+")":"Lokasi pilihanmu";
+  let h=`<div class="loc" style="background:${L.bg}"><span>${L.e}</span><div><b>${L.n}</b><small>${tag} · ${sloc+1} dari ${SCEN.length} lokasi</small></div><button class="btn ghost" id="sc" type="button">📍 Ganti lokasi</button></div><div class="chat">`
+    +slog.map(l=>`<div class="bub l">${l.w}</div><div class="bub r">${l.y}</div>`).join("");
+  if(si<SIM.length){
+    const s=SIM[si];h+=`<div class="bub l">${s.w}</div>`+(sans?`<div class="bub r">${sans.y}</div>`:"")+`</div>`;
+    h+=sans?`<div class="fb" role="status">${sans.pts?"👍 ":"💡 "}${sans.fb}</div><button class="btn" id="sn">${si===SIM.length-1?"Lihat hasil":"Lanjut"}</button>`
+      :s.c.map((c,i)=>`<button class="opt" data-i="${i}">${c[0]}</button>`).join("");
+  }else{
+    const max=SIM.length*2,r=ssc/max;if(r>=.8)setTimeout(burst,100);
+    h+=`</div><div class="score"><div class="big">${ssc}/${max}</div><p>${r>=.8?"Luar biasa! Percakapanmu sopan dan lancar 🌟":r>=.5?"Bagus! Beberapa jawaban masih bisa lebih sopan 👍":"Coba lagi dan perhatikan kata “please” dan “thank you” 💪"}</p><button class="btn pink" id="sr">Main lagi</button> <button class="btn ghost" id="sc2">Coba lokasi lain</button></div>`;
+  }
+  $("#sim").innerHTML=h;
+  $$("#sim .opt").forEach(b=>b.onclick=()=>{const c=SIM[si].c[+b.dataset.i];sans={y:c[0],pts:c[1],fb:c[2]};if(c[1])addStar();simRender()});
+  if($("#sn"))$("#sn").onclick=()=>{slog.push({w:SIM[si].w,y:sans.y});ssc+=sans.pts;si++;sans=null;simRender()};
+  if($("#sr"))$("#sr").onclick=simStart;
+  const nextLoc=()=>{sloc=(sloc+1)%SCEN.length;simStart()};
+  $("#sc").onclick=nextLoc;if($("#sc2"))$("#sc2").onclick=nextLoc;
+}
+
+/* GAME */
+$("#gtabs").onclick=e=>{
+  const b=e.target.closest("[data-g]");if(!b)return;
+  $$("#gtabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $("#mem").hidden=b.dataset.g!=="mem";$("#scr").hidden=b.dataset.g!=="scr";
+};
+let mFirst=null,mLock=false,mMoves=0,mMatched=0;
+function memStart(){
+  const pick=[...VOCAB].sort(()=>Math.random()-.5).slice(0,6),cards=[];
+  pick.forEach((v,i)=>{cards.push({k:i,t:v[0]});cards.push({k:i,t:v[1].split(",")[0]})});
+  cards.sort(()=>Math.random()-.5);mFirst=null;mLock=false;mMoves=0;mMatched=0;
+  $("#mem").innerHTML=`<p class="hint">Cocokkan kata Inggris dengan artinya dalam Bahasa Indonesia.</p>
+  <div class="stats"><span>Langkah: <b id="mm">0</b></span><span>Pasangan: <b id="mp">0</b>/6</span><button class="btn ghost" id="mr">Acak ulang</button></div>
+  <div class="mgrid">${cards.map(c=>`<button class="mc" data-k="${c.k}"><span class="mf">${c.t}</span><span class="mb">?</span></button>`).join("")}</div>
+  <div class="fb" id="mmsg" role="status"></div>`;
+}
+$("#mem").onclick=e=>{
+  if(e.target.closest("#mr")){memStart();return}
+  const c=e.target.closest(".mc");
+  if(!c||mLock||c.classList.contains("on")||c.classList.contains("done"))return;
+  c.classList.add("on");
+  if(!mFirst){mFirst=c;return}
+  mMoves++;$("#mm").textContent=mMoves;
+  if(mFirst.dataset.k===c.dataset.k){
+    mFirst.classList.replace("on","done");c.classList.replace("on","done");mFirst=null;mMatched++;addStar();$("#mp").textContent=mMatched;
+    if(mMatched===6){burst();$("#mmsg").textContent="Hebat! Selesai dalam "+mMoves+" langkah 🎉"}
+  }else{mLock=true;const a=mFirst;mFirst=null;setTimeout(()=>{a.classList.remove("on");c.classList.remove("on");mLock=false},800)}
+};
+let sw=[],sidx=0,ssco=0,schk=false,stry=0;
+function shuf(w){let a;do{a=w.split("").sort(()=>Math.random()-.5).join("")}while(a===w);return a}
+function scrStart(){sw=[...VOCAB].sort(()=>Math.random()-.5).slice(0,8);sidx=0;ssco=0;scrRender()}
+function scrRender(){
+  const box=$("#scr");
+  if(sidx>=sw.length){if(ssco>=6)burst();box.innerHTML=`<div class="score"><div class="big">${ssco}/${sw.length}</div><p>${ssco>=6?"Kamu jago menyusun kata! 🌟":"Seru! Main lagi untuk skor lebih tinggi 👍"}</p><button class="btn pink" id="sr2">Main lagi</button></div>`;$("#sr2").onclick=scrStart;return}
+  const v=sw[sidx];schk=false;stry=0;
+  box.innerHTML=`<p class="hint">Kata ${sidx+1} dari ${sw.length}. Skor: ${ssco}</p>
+  <div class="tiles" aria-label="Huruf acak">${shuf(v[0]).split("").map(l=>`<span>${l}</span>`).join("")}</div>
+  <p>Petunjuk: artinya <b>${v[1]}</b></p>
+  <input id="sa" autocomplete="off" autocapitalize="off" aria-label="Susun kata">
+  <div class="fb" role="status"></div>
+  <div class="row"><button class="btn" id="sk">Cek</button><button class="btn ghost" id="ss">Lewati</button></div>`;
+  const inp=$("#sa");inp.focus();
+  const act=()=>{
+    if(schk){sidx++;scrRender();return}
+    const a=inp.value.trim().toLowerCase();if(!a)return;
+    if(a===v[0]){if(!stry){ssco++;addStar()}schk=true;inp.disabled=true;$("#scr .fb").textContent="Benar! ✅";$("#sk").textContent="Berikutnya";$("#ss").hidden=true;$("#sk").focus()}
+    else{stry++;$("#scr .fb").textContent="Belum tepat, coba lagi."}
+  };
+  $("#sk").onclick=act;inp.onkeydown=e=>{if(e.key==="Enter")act()};
+  $("#ss").onclick=()=>{sidx++;scrRender()};
+}
+
+/* KUIS BENAR / SALAH */
+const TF=[
+ {t:"“If I will see him, I will tell him.” is a correct sentence.",a:false,ok:"Tepat! Setelah if pada Conditional Type 1 pakai Simple Present: ‘If I see him, I will tell him.’",no:"Belum tepat. Klausa if memakai Simple Present, bukan will."},
+ {t:"“The letter was written by Sinta” is a passive sentence.",a:true,ok:"Benar! Rumus passive: be + V3, yaitu ‘was written’.",no:"Belum tepat. ‘Was written’ = was + V3, itu ciri passive voice."},
+ {t:"“Have you ever been to Bali?” uses the Present Perfect tense.",a:true,ok:"Keren! Present Perfect: have/has + V3, dan ‘ever’ adalah penandanya.",no:"Belum tepat. ‘Have you ever been’ memakai have + V3: Present Perfect."},
+ {t:"In “If I were rich, I would travel the world,” the word “were” is a mistake.",a:false,ok:"Betul! Pada Conditional Type 2, were dipakai untuk semua subjek.",no:"Belum tepat. Were memang benar untuk pengandaian di Conditional Type 2."},
+ {t:"“Efficient” means working well without wasting time or energy.",a:true,ok:"Benar! Efficient = efisien.",no:"Belum tepat. Efficient artinya efisien, yaitu bekerja baik tanpa membuang waktu atau tenaga."},
+ {t:"“They were playing football when it started to rain.” uses Past Continuous and Simple Past together.",a:true,ok:"Tepat! ‘Were playing’ (Past Continuous) dipotong oleh ‘started’ (Simple Past).",no:"Belum tepat. ‘Were playing’ adalah Past Continuous dan ‘started’ adalah Simple Past."},
+ {t:"“Awareness” means “ketakutan”.",a:false,ok:"Betul! Awareness artinya kesadaran.",no:"Belum tepat. Awareness = kesadaran."},
+ {t:"“She said, ‘I am hungry.’” becomes “She said that she is hungry” in reported speech.",a:false,ok:"Betul! Tense mundur (backshift): ‘She said that she was hungry.’",no:"Belum tepat. Dalam reported speech am/is berubah menjadi was."},
+ {t:"“You mustn’t smoke here” means that smoking is not allowed.",a:true,ok:"Benar! Mustn’t menyatakan larangan.",no:"Belum tepat. Mustn’t = dilarang, bukan ‘tidak perlu’."},
+ {t:"“The bridge was build in 1990” is a correct passive sentence.",a:false,ok:"Hebat! Seharusnya V3: ‘was built’.",no:"Belum tepat. Passive memakai V3, jadi ‘was built’."}
+];
+let tfi=0,tfs=0;
+function tfStart(){tfi=0;tfs=0;tfRender()}
+function tfRender(){
+  const q=TF[tfi],last=tfi===TF.length-1;
+  $("#tf").innerHTML=`<div class="stats"><span>Pertanyaan ${tfi+1} dari ${TF.length}</span><span>Skor: ${tfs}</span></div>
+  <div class="bar"><div style="width:${(tfi+1)/TF.length*100}%"></div></div>
+  <h3 style="font-size:22px">${q.t}</h3><p class="hint">Pilih jawaban yang menurutmu benar.</p>
+  <div class="tfans"><button class="opt" data-v="1">✓ True</button><button class="opt" data-v="0">✕ False</button></div>
+  <div class="fbbox" role="status"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="tfn" hidden>${last?"Lihat hasil":"Selanjutnya"}</button></div>`;
+  $$("#tf .opt").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v==="1",right=v===q.a,btns=$$("#tf .opt");
+    btns.forEach(x=>x.disabled=true);
+    btns[q.a?0:1].classList.add("ok");
+    if(right){tfs++;addStar()}else b.classList.add("no");
+    const fb=$("#tf .fbbox");fb.className="fbbox show "+(right?"good":"try");
+    fb.innerHTML="<b>"+(right?"Jawaban benar!":"Yuk, pelajari lagi")+"</b><br>"+(right?q.ok:q.no);
+    $("#tfn").hidden=false;$("#tfn").focus();
+  });
+  $("#tfn").onclick=()=>{
+    if(!last){tfi++;tfRender();return}
+    if(tfs>=7)burst();
+    $("#tf").innerHTML=`<div class="score"><div class="big">${tfs}/${TF.length}</div><p>${tfs===10?"Luar biasa! Semua jawabanmu benar 🌟":tfs>=7?"Kerja bagus! Kamu hampir sempurna ⭐":"Terus berlatih ya, buka tutorial lalu coba lagi 💪"}</p><button class="btn pink" id="tfr">Ulangi kuis</button> <button class="btn ghost" data-go="materi">Buka tutorial</button></div>`;
+    $("#tfr").onclick=tfStart;
+  };
+}
+</script>
+</body>
+</html>
